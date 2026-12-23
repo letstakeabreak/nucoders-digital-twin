@@ -291,7 +291,7 @@ export function makeCable(usb, port) {
 }
 
 /* ---------- Studio Display와 Mac Studio ---------- */
-// 치수는 Apple 사양과 Apple 공식 3D 모델에서 잰 값이고, 형상은 직접 만들었습니다.
+// 치수는 Apple 사양과 Apple 공식 3D 모델에서 잰 값이고, 형상은 직접 만들었습니다. 상표 지침에 따라 로고는 넣지 않습니다.
 export const DISPLAY = { width: 622.6, height: 362.8, depth: 19.5, screenW: 596.7, screenH: 335.6, centerY: 297.6 };
 const alu = phys('#e6e7e9', { metalness: 0.82, roughness: 0.42, envMapIntensity: 1.9 }), hole = phys('#08090a', { roughness: 0.6 });
 function roundedRect(w, h, r) {
@@ -304,9 +304,6 @@ const slab = (w, h, r, depth, bevel, cut) => {
   const s = roundedRect(w - bevel * 2, h - bevel * 2, Math.max(r - bevel, 0.1)); if (cut) s.holes.push(cut);
   return new THREE.ExtrudeGeometry(s, { depth: depth - bevel * 2, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: 24 }).translate(0, 0, bevel);
 };
-// Apple 기기의 시스템 글꼴에만 있는 로고 글자입니다. 다른 기기에서는 비워 둡니다
-const logo = (size, color) => (/Mac|iPhone|iPad/.test(navigator.platform) ? canvasTexture(size, size, 6, (c) => { c.fillStyle = color; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `${size * 0.86}px -apple-system, BlinkMacSystemFont, sans-serif`; c.fillText('\uF8FF', size / 2, size / 2); }) : null);
-
 export function makeDisplay() {
   const g = new THREE.Group(), { width: W, height: H, depth: D, centerY: Y } = DISPLAY;
   mesh(slab(W, H, 7, D - 1, 0.8), alu, 0, Y, -D, g);
@@ -319,7 +316,6 @@ export function makeDisplay() {
   const leg = mesh(slab(152, 208, 3, 5.6, 0.6, oval).translate(0, 104, 0), alu, 0, 5, -91, g); leg.rotation.x = 0.268;
   mesh(new THREE.CylinderGeometry(8, 8, 152, 40).rotateZ(Math.PI / 2), alu, 0, 206.8, -31, g);
   mesh(new THREE.BoxGeometry(146, 14, 12), alu, 0, 206.8, -23, g);
-  const mark = logo(100, '#1c1d1f'); if (mark) { const m = mesh(new THREE.PlaneGeometry(100, 100), new THREE.MeshStandardMaterial({ map: mark, transparent: true, metalness: 0.8, roughness: 0.25 }), 0, Y + 50, -D - 0.1, g); m.rotation.y = Math.PI; m.castShadow = false; }
   for (let i = 0; i < 4; i++) mesh(new RoundedBoxGeometry(2.6, 8.8, 0.4, 3, 0.19), hole, 180 + i * 10, Y - 153.6, -D - 0.02, g);
   return { group: g, screen };
 }
@@ -344,8 +340,21 @@ export function makeMacStudio() {
   const grille = mesh(new THREE.PlaneGeometry(170, 49), new THREE.MeshStandardMaterial({ map: dots(170, 49, 2.6, 0.85, '#4b4d50'), transparent: true, roughness: 0.8 }), 0, 66, -F, g); grille.rotation.y = Math.PI; grille.castShadow = false;
   for (const x of [67, 57.2, 47.6, 38.2]) pill(2.7, 8.9, x, 24.2, -F); pill(14, 13.4, 24, 24.2, -F); pill(21, 16, 0, 24.2, -F);
   for (const x of [-20.6, -33]) pill(6.6, 14.4, x, 24.2, -F); pill(15.6, 6, -49.8, 24.2, -F); pill(4, 4, -66, 24.2, -F);
-  const mark = logo(66, '#6d6f72'); if (mark) decal(66, 66, mark, new THREE.MeshStandardMaterial({ transparent: true, metalness: 0.9, roughness: 0.2 }), 0, 94.98, 0, g);
   return { group: g, port: V(-50.5, 24.2, F) };
+}
+
+// Apple 공식 모델(이 맥에서만). 원점은 위의 직접 만든 모델과 같습니다
+export async function loadApple(path) {
+  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+  const load = async (name, y) => {
+    const { scene } = await new GLTFLoader().loadAsync(path(name)), g = new THREE.Group();
+    scene.scale.setScalar(1000); scene.position.y = y; g.add(scene);
+    scene.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+    return g;
+  };
+  const [display, mac] = await Promise.all([load('display.glb', DISPLAY.centerY), load('mac.glb', 0)]);
+  const screen = new THREE.Object3D(); screen.position.set(0, DISPLAY.centerY, 0.4); display.add(screen);
+  return { display: { group: display, screen }, mac: { group: mac, port: V(-50.5, 24.2, 98.3) } };
 }
 
 /* 물건이 책상에 닿는 자리의 그늘. 매 프레임 계산하지 않고 한 번 그려 둡니다 */

@@ -22,7 +22,17 @@ three는 0.180.0에 고정했습니다.
 - LED는 핀이 LOW일 때 켜짐: 회로도 5쪽의 NC7WZ14 반전 버퍼, 실물 사진
 - 화면 주소 0x3C: 실물 보드에서 I2C 검사
 - 빵판 63줄, 전원 줄 색, 화면 모듈 모양, 흰색 USB 케이블: 실물 사진
+- 화면은 두 색 고정(위 16줄 노랑, 아래 48줄 파랑): 실물 사진
 - Studio Display와 Mac Studio: Apple 사양과 Apple 공식 3D 모델에서 잰 치수. 형상은 직접 만들었습니다.
+
+## Apple 자료
+
+`tools/apple-local.sh`를 실행하면 Apple 공식 3D 모델(USDZ), 이 맥의 앱 아이콘, SF Symbols, 배경화면을 `local/`에 준비합니다. localhost에서만 쓰이고 Git과 배포본에는 들어가지 않습니다. 공개본은 직접 만든 모델과 그림을 씁니다. 근거는 아래와 같습니다(2026-12-23 확인).
+
+- 3D 모델: Apple 웹사이트 이용 약관은 서면 동의 없이 콘텐츠를 다른 웹사이트에 복제하거나 게시하는 것을 금지합니다. https://www.apple.com/legal/internet-services/terms/site.html
+- Figma UI 키트: Apple Design Resources License 2.B는 "You may not embed the Apple Design Resources in any software programs or other products"라고 정합니다. 용도는 Apple 플랫폼용 앱의 시안 제작으로 한정됩니다.
+- 로고와 아이콘: Apple 상표 지침은 서면 허가 없이 Apple 로고와 Apple 소유 아이콘을 웹사이트에 쓰는 것을 금지합니다. https://www.apple.com/legal/intellectual-property/guidelinesfor3rdparties.html
+- iOS 앱: App Store 심사 지침 5.2.5는 기존 Apple 제품이나 인터페이스와 혼동될 만큼 비슷한 앱을 금지합니다. https://developer.apple.com/app-store/review/guidelines/
 
 ## 자료 출처
 

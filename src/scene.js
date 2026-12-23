@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
-import { DESK_Y, DISPLAY, colX, makeBreadboard, makeBoard, makeOled, makeWire, makeSpareWires, makeCable, makeDisplay, makeMacStudio, makeContactShade } from './parts.js';
+import { DESK_Y, DISPLAY, colX, makeBreadboard, makeBoard, makeOled, makeWire, makeSpareWires, makeCable, makeDisplay, makeMacStudio, loadApple, makeContactShade } from './parts.js';
 import { WIRES } from './wires.js';
+import { appleLocal, applePath } from './apple.js';
 import { actions, frame, getState, subscribe } from './twin.js';
 
 export const SCREEN_PX = { width: 1600, height: 900 }; // Studio Display의 '더 큰 텍스트' 해상도
@@ -44,12 +45,13 @@ export async function createScene(canvas, ui) {
   screenTex.colorSpace = THREE.SRGBColorSpace; screenTex.anisotropy = 16;
   const drawScreen = ({ lit, fb, invert }) => {
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 1024, 512);
-    if (lit) { ctx.fillStyle = '#4fe3ff'; for (let i = 0; i < 8192; i++) if (fb[i] ^ invert) ctx.fillRect((i % 128) * 8, (i >> 7) * 8, 7, 7); }
+    // 실물은 두 색 화면입니다. 위 16줄은 노랑, 아래 48줄은 파랑으로 고정되어 있습니다
+    if (lit) for (let i = 0; i < 8192; i++) if (fb[i] ^ invert) { ctx.fillStyle = i < 2048 ? '#ffe83a' : '#4fe3ff'; ctx.fillRect((i % 128) * 8, (i >> 7) * 8, 7, 7); }
     screenTex.needsUpdate = true;
   };
 
   const board = makeBoard(top, (i) => { actions.press(i); setTimeout(() => actions.release(i), 140); });
-  const oled = makeOled(screenTex, 118, 2), display = makeDisplay(), mac = makeMacStudio();
+  const oled = makeOled(screenTex, 118, 2), official = (await appleLocal) && (await loadApple(applePath)), display = official?.display ?? makeDisplay(), mac = official?.mac ?? makeMacStudio();
   display.group.position.set(38, DESK_Y, -206); mac.group.position.set(252, DESK_Y, -236);
   const cable = makeCable(board.usb, mac.port.clone().add(mac.group.position));
   const wires = Object.fromEntries(WIRES.map((w, i) => [w.id, { ...makeWire(w, i, oled.sockets[w.pin]), t: 1 }]));

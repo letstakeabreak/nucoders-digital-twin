@@ -4,6 +4,7 @@ import { GlassButtonGroup, GlassButtonGroupItem, GlassCard, GlassTabs } from '@/
 import { Switch } from '@/components/liquid-glass/controls/Switch';
 import { Desktop } from './Desktop.jsx';
 import { createScene } from './scene.js';
+import { appleLocal } from './apple.js';
 import { actions, getState, statusText, subscribe } from './twin.js';
 import { WIRES } from './wires.js';
 
@@ -15,7 +16,8 @@ export function App() {
   const s = useSyncExternalStore(subscribe, getState);
   const canvas = useRef(null), layer = useRef(null), tip = useRef(null), panel = useRef(null), scene = useRef(null);
   const [screen] = useState(() => Object.assign(document.createElement('div'), { className: 'mac-screen' }));
-  const [view, setView] = useState('all'), [status, setStatus] = useState('loading');
+  const [view, setView] = useState('all'), [status, setStatus] = useState('loading'), [local, setLocal] = useState(null);
+  useEffect(() => { appleLocal.then(setLocal); }, []);
 
   useEffect(() => {
     let gone = false;
@@ -38,7 +40,7 @@ export function App() {
       <canvas ref={canvas} id="view" tabIndex={0} aria-label="키트 3D 모형. 끌어서 돌리고 휠로 확대합니다. 숫자 1부터 4는 보드 버튼입니다." />
       {/* 유리는 3D로 돌려 둔 HTML의 자리를 알 수 없으므로 건너뜁니다 */}
       <div ref={layer} id="layer" data-glass-skip="" />
-      {createPortal(<Desktop state={s} focused={view === 'mac'} onFocus={() => scene.current?.go('mac')} />, screen)}
+      {createPortal(<Desktop state={s} local={local} focused={view === 'mac'} onFocus={() => scene.current?.go('mac')} />, screen)}
       <p ref={tip} id="tip" hidden />
 
       <div ref={panel} id="panel" className={view === 'mac' ? 'away' : ''} inert={view === 'mac'}>
