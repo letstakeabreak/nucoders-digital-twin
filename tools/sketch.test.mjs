@@ -1,6 +1,7 @@
 // 실행: node --test tools/
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { compile, CompileError } from '../src/sketch/compile.js';
 import { createRuntime, IO, IN_SIZE } from '../src/sketch/runtime.js';
 import { EXAMPLES } from '../src/sketch/examples.js';
@@ -13,7 +14,7 @@ function run(source, { loops = 0, buttons = 0, panel = 1 } = {}) {
   s.setup(); for (let i = 0; i < loops; i++) s.loop();
   return { out, io, fb, lit: fb.reduce((a, b) => a + b, 0) };
 }
-const expr = (body, extra = '') => run(`${extra} void setup(){ ${body} } void loop(){}`).out;
+const expr = (body, extra = '') => run(`${extra} void setup(){ ${body}\n } void loop(){}`).out;
 
 test('C의 정수 규칙', () => {
   assert.equal(expr('Serial.print(7/2); Serial.print(" "); Serial.print(-7/2); Serial.print(" "); Serial.print(7/2.0);'), '3 -3 3.50');
@@ -50,5 +51,13 @@ test('버튼, LED, 화면 연결', () => {
   const screen = (a) => `Adafruit_SSD1306 oled(128,64,&Wire,-1,100000UL,100000UL); void setup(){ Wire.begin(); oled.begin(SSD1306_SWITCHCAPVCC, ${a}); oled.fillCircle(64,32,10,SSD1306_WHITE); oled.display(); } void loop(){}`;
   const ok = run(screen('0x3C')); assert.equal(ok.io[IO.READY], 1); assert.ok(ok.lit > 290 && ok.lit < 360, String(ok.lit));
   assert.equal(run(screen('0x3D')).io[IO.READY], 0); assert.equal(run(screen('0x3C'), { panel: 0 }).io[IO.READY], 0);
+});
+test('#ifdef', () => {
+  assert.equal(expr('\n#ifdef NRF52840_XXAA\nstruct x;\n#else\nSerial.print(1);\n#endif\n#ifndef A\nSerial.print(2);\n#endif\n'), '12');
+  assert.throws(() => compile('#ifdef A\nvoid setup(){}'), CompileError);
+});
+test('산타: 혼자 배달하고 피날레까지 갑니다', () => {
+  const r = run(readFileSync(new URL('../src/sketch/santa.ino', import.meta.url), 'utf8'), { loops: 600 });
+  assert.match(r.out, /HO HO HO 4/, r.out);
 });
 test('예제가 모두 돌아갑니다', () => { for (const e of EXAMPLES) { const r = run(e.code, { loops: 30, buttons: 1 }); assert.ok(r.lit > 0, e.name); } });

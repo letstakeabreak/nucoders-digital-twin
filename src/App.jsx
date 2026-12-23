@@ -9,7 +9,7 @@ import { actions, getState, statusText, subscribe } from './twin.js';
 import { WIRES } from './wires.js';
 
 const VIEWS = [['all', '전체'], ['board', '보드'], ['wires', '배선'], ['oled', '화면'], ['mac', '맥']].map(([value, label]) => ({ value, label }));
-const CODES = [['hello', '화면 테스트'], ['tree', '트리'], ['sketch', '내 코드']].map(([value, label]) => ({ value, label }));
+const CODES = [['santa', '산타'], ['tree', '트리'], ['hello', '글씨'], ['sketch', '내 코드']].map(([value, label]) => ({ value, label }));
 const typing = (e) => e.target.closest?.('input, textarea');
 
 export function App() {
@@ -24,7 +24,7 @@ export function App() {
     const inset = (name) => { if (name === 'mac') return { x: 0, y: 72 }; const r = panel.current.getBoundingClientRect(); return innerWidth < 768 ? { x: 0, y: innerHeight - r.top } : { x: r.right, y: 72 }; };
     createScene(canvas.current, { screen, layer: layer.current, tip: tip.current, inset, onView: setView }).then((made) => {
       if (gone) { made.dispose(); return; }
-      scene.current = made; setStatus('ready');
+      scene.current = made; setStatus('ready'); actions.load('santa');
     }).catch((e) => { console.error(e); setStatus(window.WebGL2RenderingContext ? '부품을 불러오지 못했습니다. 새로고침해 주세요.' : '이 브라우저는 3D 화면을 지원하지 않습니다.'); });
     const key = (e) => { if (e.key >= '1' && e.key <= '4' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !typing(e)) scene.current?.press(+e.key - 1); };
     addEventListener('keydown', key);

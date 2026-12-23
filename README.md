@@ -7,6 +7,8 @@ NUcoders Christmas Vol.3 키트를 실제 치수로 옮긴 three.js(WebGL) 모�
 - `src/parts.js`: 부품 모델
 - `src/twin.js`: 상태, 실제 보드 연결(Web Serial)
 - `src/sketch/`: Arduino C++ 부분집합 컴파일러와 실행 환경. 구조체, 포인터, 참조, 블루투스는 지원하지 않습니다.
+- `src/sketch/santa.ino`: 실물 보드와 가상 보드에서 함께 도는 산타 스케치. 실물은 화면을 USB로 내보내고 트윈이 그대로 비춥니다.
+- `tools/preview.mjs`: 스케치 화면을 그림으로 뽑아 봅니다.
 - `src/components/liquid-glass/`: bilalgursen/liquid-glass(MIT, eb79ea7) 원본입니다. 고치지 않습니다.
 
 스케치 실행에 SharedArrayBuffer를 쓰므로 COOP, COEP 응답 머리글이 필요합니다(`vite.config.js`, `vercel.json`).

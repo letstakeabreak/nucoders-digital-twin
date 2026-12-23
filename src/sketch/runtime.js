@@ -18,8 +18,8 @@ export function createRuntime({ io, fb, print, now, sleep }) {
   const led = (pin, on) => { const i = LED_PINS.indexOf(pin); if (i >= 0) (on ? Atomics.or : Atomics.and)(io, IO.LEDS, on ? 1 << i : ~(1 << i)); };
   const millis = () => (now() - start) >>> 0;
 
-  const display = (w = 128, h = 64) => {
-    const s = new Screen(w, h);
+  const display = (w = 128, h = 64, _wire, _reset, clock = 400000) => {
+    const s = new Screen(w, h), frameMs = (1024 * 9 * 1.03 * 1000) / clock; // I2C로 1024바이트를 보내는 시간
     return Object.assign(s, {
       begin(_vcc, address = 0x3c) {
         // 화면이 0x3C에 있고 선이 모두 이어져 있을 때만 켜집니다
@@ -27,7 +27,7 @@ export function createRuntime({ io, fb, print, now, sleep }) {
         return 1;
       },
       clearDisplay() { s.clear(); },
-      display() { if (Atomics.load(io, IO.BUS)) { fb.set(s.fb); Atomics.add(io, IO.FRAME, 1); } sleep(11); }, // 1024바이트를 보내는 시간
+      display() { if (Atomics.load(io, IO.BUS)) { fb.set(s.fb); Atomics.add(io, IO.FRAME, 1); } sleep(frameMs); },
       invertDisplay(v) { Atomics.store(io, IO.INVERT, v ? 1 : 0); }, dim() {},
       print(v, type, base) { s.write(format(v, type, base)); }, println(v, type, base) { s.write(`${format(v, type, base)}\n`); },
     });

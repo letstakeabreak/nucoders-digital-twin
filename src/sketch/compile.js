@@ -45,8 +45,12 @@ function lex(source) {
       else if (m[7]) out.push({ k: 'op', v: m[7], line });
     }
   };
+  const branches = []; // #ifdef 안에서 지금 읽는 쪽인지
   src.split('\n').forEach((text, i) => {
-    const line = i + 1, directive = text.match(/^\s*#\s*(\w+)\s*(.*)$/);
+    const line = i + 1, directive = text.match(/^\s*#\s*(\w+)\s*(.*)$/), word = directive?.[1];
+    if (word === 'ifdef' || word === 'ifndef') { branches.push(defines.has(directive[2].trim()) === (word === 'ifdef')); return; }
+    if (word === 'else' || word === 'endif') { if (!branches.length) throw new CompileError(line, `짝이 없는 #${word}입니다.`); const open = branches.pop(); if (word === 'else') branches.push(!open); return; }
+    if (branches.includes(false)) return;
     if (!directive) return read(text, line, tokens);
     if (directive[1] === 'include' || directive[1] === 'pragma') return;
     const d = directive[1] === 'define' && directive[2].match(/^(\w+)(\(?)\s*(.*)$/);
@@ -54,6 +58,7 @@ function lex(source) {
     const body = []; read(d[3], line, body);
     defines.set(d[1], body.length > 1 ? [{ k: 'op', v: '(' }, ...body, { k: 'op', v: ')' }] : body);
   });
+  if (branches.length) throw new CompileError(src.split('\n').length, '#endif가 부족합니다.');
   tokens.push({ k: 'end', v: '파일 끝', line: src.split('\n').length });
   return tokens;
 }
