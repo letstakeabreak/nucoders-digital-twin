@@ -1,0 +1,108 @@
+@import 'tailwindcss' source('.');
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Figma "macOS 26" 라이브러리에서 읽은 값 (어두운 모양) */
+:root { --label: rgb(255 255 255 / 0.85); --label2: rgb(255 255 255 / 0.55); --accent: #0091ff; --green: #30d158; --red: #ff4245; --line: rgb(255 255 255 / 0.14); --mono: "SF Mono", ui-monospace, Menlo, monospace; }
+/* 유리가 높이 0인 상자 속은 읽지 않으므로 main도 화면을 채웁니다 */
+html, body, #root, main { height: 100%; }
+body { overflow: hidden; background: #2a211b; color: var(--label); font: 400 13px/16px "SF Pro Text", "SF Pro", -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif; word-break: keep-all; overflow-wrap: break-word; }
+[hidden] { display: none !important; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; outline: none; }
+#view:active { cursor: grabbing; }
+#view:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#layer { position: fixed !important; inset: 0; pointer-events: none; }
+#tip { position: fixed; left: 0; top: 0; z-index: 3; padding: 6px 10px; border-radius: 8px; background: #1e1e1e; pointer-events: none; white-space: nowrap; }
+#loading { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; padding: 24px; background: #1e1e1e; text-align: center; font-size: 15px; }
+
+/* 유리 패널 */
+#panel { position: fixed; left: 16px; top: 16px; z-index: 2; width: 300px; transition: translate 320ms cubic-bezier(0.2, 0, 0, 1); }
+#panel.away { translate: -340px 0; visibility: hidden; transition: translate 320ms cubic-bezier(0.2, 0, 0, 1), visibility 0s 320ms; }
+.card { position: relative; isolation: isolate; padding: 20px; }
+.card .scroll { max-height: calc(100dvh - 142px); overflow-y: auto; margin: 0 -8px; padding: 0 8px; scrollbar-width: none; }
+.card h1 { font-size: 17px; line-height: 22px; font-weight: 700; color: #fff; }
+.card h2 { margin: 20px 0 8px; font-weight: 700; color: #fff; }
+.card p { margin-top: 4px; color: rgb(255 255 255 / 0.85); }
+.card p[role='status'] { min-height: 32px; }
+.rows { margin-top: 12px; }
+.row { display: grid; grid-template-columns: 20px 34px 1fr auto; gap: 8px; align-items: center; min-height: 36px; }
+.row + .row { border-top: 1px solid var(--line); }
+.row > i { height: 6px; border-radius: 9px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.4); }
+.row > i.usb { background: #ecebe8; }
+.row b { font-weight: 600; color: #fff; }
+.row span { color: rgb(255 255 255 / 0.85); }
+.row label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.card [role='radio'], .views [role='radio'] { flex: 1; color: rgb(255 255 255 / 0.85); }
+.card [aria-checked='true'], .views [aria-checked='true'] { color: #fff; }
+.views { position: fixed; bottom: 16px; left: calc(50% + 158px); transform: translateX(-50%); z-index: 2; }
+.views.center { left: 50%; }
+
+/* macOS 26 누름 버튼: 높이 24, 모서리 6, SF Pro Medium 13 */
+.push { height: 24px; padding: 0 12px; border-radius: 6px; background: rgb(255 255 255 / 0.16); color: #fff; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.push:hover:not(:disabled) { background: rgb(255 255 255 / 0.24); }
+.push.primary { background: #0070d6; }
+.push.primary:hover:not(:disabled) { background: #0062bd; }
+.push:disabled { opacity: 0.4; cursor: default; }
+.push:focus-visible, .ask li button:focus-visible, .cover:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.card .push { width: 100%; height: 28px; margin-top: 10px; }
+
+/* 맥 화면 (1600x900) */
+.mac-screen { width: 1600px; height: 900px; overflow: hidden; pointer-events: auto; backface-visibility: hidden; background: #16324f; color: var(--label); }
+.desktop { position: absolute; inset: 0; background: linear-gradient(155deg, #2b6a8f, #173a5c 55%, #0e2238); font-size: 15px; line-height: 20px; }
+.cover { position: absolute; inset: 0; cursor: zoom-in; }
+.menubar { display: flex; align-items: center; gap: 22px; height: 34px; padding: 0 18px; color: #fff; font-weight: 600; text-shadow: 0 0 6px rgb(0 0 0 / 0.25); }
+.menubar b { font-weight: 700; }
+.menubar .apple { font-size: 18px; }
+.status { display: flex; align-items: center; gap: 18px; margin-left: auto; }
+.dock { position: absolute; left: 50%; bottom: 8px; translate: -50% 0; display: flex; gap: 8px; padding: 7px; border-radius: 24px; background: rgb(255 255 255 / 0.2); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2); }
+.dock button { cursor: pointer; border-radius: 13px; }
+.dock button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.window { position: absolute; display: flex; flex-direction: column; overflow: hidden; border-radius: 26px; background: #1e1e1e; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 18px 48px rgb(0 0 0 / 0.35); }
+.window header { display: flex; align-items: center; gap: 14px; height: 52px; flex: none; padding: 0 16px 0 19px; border-bottom: 1px solid var(--line); }
+.window h3 { font-weight: 700; color: #fff; }
+.lights { display: flex; gap: 9px; }
+.lights i { width: 14px; height: 14px; border-radius: 50%; background: #ff736a; }
+.lights i:nth-child(2) { background: #febc2e; }
+.lights i:nth-child(3) { background: #19c332; }
+.left { left: 12px; top: 40px; width: 440px; bottom: 80px; }
+.right-top { left: 464px; top: 40px; right: 12px; height: 516px; }
+.right-bottom { left: 464px; right: 12px; top: 568px; bottom: 80px; }
+.desktop .push { height: 30px; font-size: 15px; border-radius: 7.5px; }
+.tools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.tools span { color: var(--label2); }
+.tools .push:nth-last-child(2) { margin-left: 16px; }
+
+.ask { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; padding: 16px 20px 20px; }
+.ask h4 { font-weight: 700; color: #fff; }
+.ask textarea { resize: none; padding: 10px 12px; border-radius: 10px; background: #2a2a2c; color: #fff; outline: none; box-shadow: 0 0 0 1px var(--line); }
+.ask textarea:focus { box-shadow: 0 0 0 2px var(--accent); }
+.ask ul { display: grid; gap: 6px; margin-bottom: 8px; }
+.ask li button { width: 100%; padding: 8px 12px; border-radius: 10px; background: rgb(255 255 255 / 0.08); text-align: left; cursor: pointer; }
+.ask li button:hover { background: rgb(255 255 255 / 0.14); }
+.ask pre { flex: 1; min-height: 0; overflow: auto; padding: 12px; border-radius: 10px; background: #161617; color: rgb(255 255 255 / 0.7); font: 13px/18px var(--mono); }
+.ask .push { height: 36px; }
+
+.editor { display: flex; flex: 1; min-height: 0; background: #1b1b1c; font: 15px/20px var(--mono); }
+.gutter { flex: none; width: 52px; overflow: hidden; padding: 10px 0 40px; color: rgb(255 255 255 / 0.4); text-align: right; }
+.gutter span { display: block; padding-right: 14px; }
+.gutter .bad { background: var(--red); color: #fff; }
+.code { position: relative; flex: 1; min-width: 0; }
+.code pre, .code textarea { position: absolute; inset: 0; margin: 0; padding: 10px 12px 40px 4px; border: 0; font: inherit; tab-size: 2; white-space: pre; letter-spacing: 0; }
+.code pre { overflow: hidden; color: #e4e4e6; }
+.code textarea { resize: none; overflow: auto; background: transparent; color: transparent; caret-color: #fff; outline: none; }
+.comment { color: #8a9199; } .string { color: #ff8170; } .directive { color: #ffa14f; } .keyword { color: #ff7ab2; } .number { color: #d9c97c; } .name { color: #78c2b3; }
+
+.terminal { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 20px 16px; font: 14px/20px var(--mono); color: #e4e4e6; }
+.terminal p { white-space: pre-wrap; word-break: break-all; }
+.terminal .info { color: rgb(255 255 255 / 0.6); word-break: keep-all; } .terminal .ok { color: var(--green); } .terminal .error { color: #ff7a7c; }
+.terminal label { display: flex; gap: 8px; }
+.terminal input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: inherit; font: inherit; caret-color: #fff; }
+
+@media (max-width: 767px) {
+  #panel { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; }
+  .card { padding: 16px; }
+  .card .scroll { max-height: 26dvh; }
+  .card { font-size: 15px; line-height: 20px; }
+  .card p[role='status'] { min-height: 40px; }
+  .views, .views.center { left: 50%; bottom: auto; top: 8px; }
+  #panel.away { translate: 0 60dvh; }
+}
