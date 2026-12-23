@@ -45,7 +45,10 @@ export function App() {
 
       <div ref={panel} id="panel" className={view === 'mac' ? 'away' : ''} inert={view === 'mac'}>
         <GlassCard live tint={0.66} blur={9} className="card">
-          <h1>NU40-DK 디지털 트윈</h1>
+          <div className="panel-title">
+            <h1>NU40-DK 디지털 트윈</h1>
+            <a href="https://github.com/letstakeabreak/nucoders-digital-twin" target="_blank" rel="noopener noreferrer" aria-label="GitHub에서 소스 코드 보기 (새 탭)">GitHub ↗</a>
+          </div>
           <p role="status">{statusText(s)}</p>
           <div className="scroll">
           <div className="rows">
