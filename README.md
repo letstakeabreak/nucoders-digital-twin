@@ -1,8 +1,54 @@
 # NU40-DK 디지털 트윈
 
-NUcoders Christmas Vol.3 키트를 실제 치수로 옮긴 three.js(WebGL) 모형입니다. 1단위가 1mm입니다. Studio Display 화면의 Arduino IDE에서 쓴 코드를 가상 보드에서 실행합니다.
+[브라우저에서 실행하기](https://nucoders-digital-twin.vercel.app/) | [NUCODERS 작품 소개](https://nu-coders.com/#/p/u-e79e87e6-6986-44cb-acea-8ad4c35541db) | [로컬 실행](#로컬-실행)
 
-- 실행: `npm run dev`, 시험: `node --test tools/`
+실물 보드 없이 산타 게임을 하고, 배선을 바꾸고, Arduino 코드를 실행해 볼 수 있습니다. NUcoders Christmas Vol.3 키트를 Three.js로 재현했습니다. 3D 공간의 한 단위는 실제 1mm입니다.
+
+![NU40-DK와 OLED가 연결된 빵판, 가상 Arduino IDE, 왼쪽 배선 조작 패널](docs/digital-twin.png)
+
+## 첫 선물 배달하기
+
+1. 왼쪽에서 **산타**를 선택하고 아래쪽의 **화면**을 누릅니다. OLED가 크게 보입니다.
+2. 산타가 집 위를 지날 때 **보드 버튼 1**을 눌러 선물을 떨어뜨립니다. 키보드 숫자 1로도 조작할 수 있습니다.
+3. **배선**을 선택하고 왼쪽의 흰색 전원선(VMOD, VCC)을 껐다가 켜 보세요. OLED가 배선에 어떻게 반응하는지 볼 수 있습니다.
+
+| 해 보고 싶은 일 | 조작 방법 |
+| --- | --- |
+| 부품을 가까이서 보기 | **보드**를 선택한 뒤 드래그로 돌리고 휠로 확대합니다. |
+| 다른 예제 실행하기 | **트리**나 **글씨**를 선택합니다. |
+| 직접 코드 쓰기 | **내 코드**를 선택하고 **맥**을 눌러 가상 Arduino IDE를 엽니다. 코드를 수정한 뒤 가상 보드에 업로드합니다. |
+
+가상 보드는 Arduino C++ 문법의 일부를 실행합니다. 구조체, 포인터, 참조, 블루투스는 지원하지 않습니다.
+
+## 실물 보드 화면 비추기
+
+화면 전송 기능이 있는 [산타 스케치](src/sketch/santa.ino)를 실행 중인 NU40-DK를 USB로 연결합니다. Chrome이나 Edge에서 **실제 보드 연결**을 누르고 보드의 시리얼 포트를 선택합니다. 포트가 열리지 않으면 Arduino 시리얼 모니터를 닫고 다시 연결하세요.
+
+연결 중에는 실물 OLED 화면이 가상 보드에 표시되고 가상 버튼 입력은 실물로 전송됩니다. 연결 버튼은 펌웨어를 설치하지 않습니다.
+
+## 로컬 실행
+
+Node.js 22.12 이상과 npm을 준비합니다. 프로젝트를 내려받을 폴더에서 다음 명령을 실행합니다.
+
+```sh
+git clone https://github.com/letstakeabreak/nucoders-digital-twin.git
+cd nucoders-digital-twin
+npm ci
+npm run dev
+```
+
+터미널에 표시된 로컬 주소를 엽니다. 기본 주소는 [localhost:5173](http://localhost:5173)입니다.
+
+```sh
+node --test tools/
+npm run build
+npm run preview
+```
+
+위 명령은 차례로 스케치를 테스트하고, 배포 파일을 만들고, 빌드 결과를 로컬에서 엽니다. 스케치 실행에는 `SharedArrayBuffer`가 필요합니다. 다른 서버에 배포한다면 [Vite 설정](vite.config.js)과 [Vercel 설정](vercel.json)의 COOP 및 COEP 응답 헤더를 유지하세요.
+
+## 코드 구성
+
 - `src/scene.js`: 카메라, 조명, 그리기 반복. 바뀐 것이 있을 때만 그립니다.
 - `src/parts.js`: 부품 모델
 - `src/twin.js`: 상태, 실제 보드 연결(Web Serial)
@@ -10,9 +56,6 @@ NUcoders Christmas Vol.3 키트를 실제 치수로 옮긴 three.js(WebGL) 모�
 - `src/sketch/santa.ino`: 실물 보드와 가상 보드에서 함께 도는 산타 스케치. 실물은 화면을 USB로 내보내고 트윈이 그대로 비춥니다.
 - `tools/preview.mjs`: 스케치 화면을 그림으로 뽑아 봅니다.
 - `src/components/liquid-glass/`: bilalgursen/liquid-glass(MIT, eb79ea7) 원본입니다. 고치지 않습니다.
-
-스케치 실행에 SharedArrayBuffer를 쓰므로 COOP, COEP 응답 머리글이 필요합니다(`vite.config.js`, `vercel.json`).
-three는 0.180.0에 고정했습니다.
 
 ## 브랜치와 배포
 
